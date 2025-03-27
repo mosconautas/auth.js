@@ -11,10 +11,6 @@ export class JsonWebTokenBearerToken implements IBearerToken<Auth | null> {
     ) {}
 
     public async verify(token: string, secret?: string): Promise<Auth | null> {
-        if (!token.startsWith("Bearer ")) {
-            return null;
-        }
-
         const secretOrSettings = secret || this._config.get("secret");
         if (!secretOrSettings) {
             throw new DomainException(
@@ -25,7 +21,7 @@ export class JsonWebTokenBearerToken implements IBearerToken<Auth | null> {
 
         return await this._jsonWebTokenVerifier
             .verify({
-                token: token.split(" ")[1],
+                token: this._resolveToken(token),
                 secret: secretOrSettings,
             })
             .then((payload) => {
@@ -40,9 +36,18 @@ export class JsonWebTokenBearerToken implements IBearerToken<Auth | null> {
                     phoneNumber: payload.phoneNumber,
                     permissions: payload.permissions,
                     picture: payload.pictureUrl,
+                    claims: payload.claims,
                     roles: payload.roles,
                 });
             })
             .catch(() => null);
+    }
+
+    protected _resolveToken(token: string): string {
+        if (token.startsWith("Bearer ")) {
+            return token.split(" ")[1];
+        }
+
+        return token;
     }
 }

@@ -1,6 +1,6 @@
 import { Id } from "@mosconautas/crypto";
 
-export class Auth {
+export class Auth<T extends object = object> {
     public readonly id: string;
     public readonly name: string | null;
     public readonly picture: URL | null;
@@ -9,8 +9,9 @@ export class Auth {
     public readonly password: string | null;
     public readonly permissions: Set<string>;
     public readonly roles: Set<string>;
+    public readonly claims: T | null;
 
-    public constructor(params?: Auth.Params) {
+    public constructor(params?: Auth.Params<T>) {
         this.id = params?.id ?? Id.ulid();
 
         this.name = params?.name ?? null;
@@ -21,12 +22,13 @@ export class Auth {
 
         this.password = params?.password ?? null;
         this.permissions = new Set(params?.permissions);
+        this.claims = params?.claims ?? null;
         this.roles = new Set(params?.roles);
     }
 }
 
 export namespace Auth {
-    export interface Params {
+    export interface Params<T extends object = object> {
         id?: string;
         name?: string | null;
         picture?: URL | string | null;
@@ -34,6 +36,7 @@ export namespace Auth {
         phoneNumber?: string | null;
         password?: string | null;
         permissions?: Iterable<string>;
+        claims?: T;
         roles?: Iterable<string>;
     }
 }

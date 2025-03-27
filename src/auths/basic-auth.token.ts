@@ -7,10 +7,6 @@ export class BasicAuthToken implements IBasicAuthToken<Auth | null> {
     constructor(private readonly _config: IConfiguration) {}
 
     public async verify(token: string, username?: string, password?: string): Promise<Auth | null> {
-        if (!token.startsWith("Basic ")) {
-            return null;
-        }
-
         const [user, pass] = this._resolveToken(token);
         if (!user || !pass) {
             throw new DomainException(
@@ -39,6 +35,8 @@ export class BasicAuthToken implements IBasicAuthToken<Auth | null> {
     }
 
     protected _resolveToken(token: string): string[] {
-        return Buffer.from(token.split(" ")[1], "base64").toString("ascii").split(":");
+        return Buffer.from(token.startsWith("Basic ") ? token.split(" ")[1] : token, "base64")
+            .toString("ascii")
+            .split(":");
     }
 }
