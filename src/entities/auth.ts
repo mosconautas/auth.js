@@ -36,7 +36,7 @@ export namespace Auth {
         phoneNumber?: string | null;
         password?: string | null;
         permissions?: Iterable<string>;
-        claims?: T;
+        claims?: T | null;
         roles?: Iterable<string>;
     }
 }
