@@ -1,10 +1,10 @@
 import { IConfiguration } from "@mosconautas/config";
 import type { IJsonWebTokenVerifier } from "@mosconautas/crypto";
 import { DomainException } from "@mosconautas/error";
-import type { IBearerToken } from "../auth";
 import { Auth } from "../entities";
+import type { IBearerTokenVerifier, ITokenCredentialsSetter } from "../token";
 
-export class JsonWebTokenBearerToken implements IBearerToken<Auth | null> {
+export class BearerToken implements IBearerTokenVerifier<Auth | null>, ITokenCredentialsSetter<BearerToken.Configuration> {
     constructor(
         private readonly _config: IConfiguration,
         private readonly _jsonWebTokenVerifier: IJsonWebTokenVerifier
@@ -43,11 +43,27 @@ export class JsonWebTokenBearerToken implements IBearerToken<Auth | null> {
             .catch(() => null);
     }
 
+    public async setCredentials(credentials: Partial<BearerToken.Configuration>): Promise<BearerToken.Configuration> {
+        if (credentials.secret) {
+            this._config.set("secret", credentials.secret);
+        }
+
+        return {
+            secret: this._config.get("secret")!,
+        };
+    }
+
     protected _resolveToken(token: string): string {
         if (token.startsWith("Bearer ")) {
             return token.split(" ")[1];
         }
 
         return token;
+    }
+}
+
+export namespace BearerToken {
+    export interface Configuration {
+        secret: string
     }
 }
