@@ -1,6 +1,6 @@
 {
     "name": "@mosconautas/auth",
-    "version": "0.0.1-alpha.3",
+    "version": "0.0.1-alpha.6",
     "main": "src/index.ts",
     "types": "src/index.ts",
     "keywords": [],
@@ -31,6 +31,6 @@
     "dependencies": {
         "@mosconautas/error": "^0.0.1-alpha.1",
         "@mosconautas/config": "^0.0.1-alpha.0",
-        "@mosconautas/crypto": "^0.0.1-alpha.2"
+        "@mosconautas/crypto": "^0.0.1-alpha.3"
     }
 }
